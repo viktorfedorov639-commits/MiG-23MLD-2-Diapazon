@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МиГ-23МЛД: крыло от −20° до 72°</title>
+<meta name="description" content="Школьный инженерный проект: модернизация МиГ-23МЛД. Крыло от −20° до 72°, рендеры и 3D-модель, результаты 9 расчётов обтекания, характеристики серийного самолёта, чертежи.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="strip">Школьный инженерный проект · ГБОУ Школа № 1580 · Москва</div>
+
+<header class="head">
+  <a class="logo" href="#top"><i></i>МиГ-23МЛД</a>
+  <nav>
+    <a href="#project">Проект</a>
+    <a href="#wing">Крыло</a>
+    <a href="#cfd">Продувка</a>
+    <a href="#ttx">Характеристики</a>
+    <a href="#model">3D</a>
+    <a href="#drawings">Чертежи</a>
+  </nav>
+  <a class="btn btn-red head-cta" href="#cfd">Смотреть расчёты</a>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>МиГ-23МЛД<br>с крылом<br>от −20° до 72°</h1>
+    <p class="lead">Серийный МиГ-23МЛД с тремя изменениями: крыло поворачивается от −20° до 72°, перед крылом стоит ПГО, под фюзеляжем один воздухозаборник. Обтекание посчитано в 9 режимах.</p>
+    <div class="actions">
+      <a class="btn btn-red" href="#cfd">Смотреть продувку</a>
+      <a class="btn btn-line" href="#wing">Три положения крыла</a>
+    </div>
+  </div>
+  <img class="hero-img" id="heroImg" alt="Рендер МиГ-23МЛД с модификациями проекта, крыло 16°" width="1260" height="614">
+</section>
+
+<section class="numbers" aria-label="Главные результаты">
+  <div><b>9</b><span>расчётов обтекания в SolidWorks Flow Simulation</span></div>
+  <div><b>4,9</b><span>наибольшее аэродинамическое качество: крыло −20°, α = 5°</span></div>
+  <div><b>135 кН</b><span>подъёмная сила на взлёте, крыло −20°, 100 м/с, α = 10°</span></div>
+  <div><b>3</b><span>положения крыла: −20°, 16° и 72°</span></div>
+</section>
+
+<section id="project">
+  <h2>Что меняется в самолёте</h2>
+  <ol class="changes" id="changes"></ol>
+</section>
+
+<section id="wing">
+  <h2>Три положения крыла</h2>
+  <p class="sub">Выберите положение: под карточками откроются рендер, режим полёта и условия расчёта.</p>
+  <div class="pick" id="pick" role="radiogroup" aria-label="Положение крыла"></div>
+  <div class="detail">
+    <img id="detailImg" alt="" width="1217" height="614">
+    <div>
+      <h3 id="detailTitle"></h3>
+      <dl class="facts" id="wingFacts"></dl>
+      <div class="mini" id="wingMini"></div>
+    </div>
+  </div>
+  <img class="side" id="sideImg" alt="" width="1300" height="379">
+</section>
+
+<section id="cfd">
+  <h2>Продувка: 9 расчётов</h2>
+  <p class="sub">SolidWorks Flow Simulation 2026, внешнее обтекание, половина самолёта с симметрией. Опорная площадь 37,35 м². Угол атаки заложен в геометрию модели.</p>
+  <div class="charts">
+    <figure>
+      <svg id="chCy" viewBox="0 0 420 300" role="img" aria-label="График коэффициента подъёмной силы от угла атаки"></svg>
+      <figcaption>Подъёмная сила: Cy от угла атаки α</figcaption>
+    </figure>
+    <figure>
+      <svg id="chPolar" viewBox="0 0 420 300" role="img" aria-label="Поляра: Cy от Cx"></svg>
+      <figcaption>Поляра: Cy от Cx (подписи точек: α в градусах)</figcaption>
+    </figure>
+  </div>
+  <div class="table-wrap">
+    <table id="runs">
+      <thead><tr>
+        <th>Крыло, режим</th><th>α</th><th>Ячеек, тыс.</th><th>Итераций</th><th>Время, мин</th>
+        <th>X, кН</th><th>Y, кН</th><th>Cx</th><th>Cy</th><th>K</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note">X и Y даны для всего самолёта. Cx = X / (q·S), Cy = Y / (q·S), K = Cy / Cx. При α = 0° подъёмная сила отрицательна, поэтому K не указан.</p>
+  <div class="two">
+    <div><h3>Что видно из расчётов</h3><ul class="plain" id="findings"></ul></div>
+    <div><h3>Ограничения расчёта</h3><ul class="plain" id="limits"></ul></div>
+  </div>
+</section>
+
+<section id="ttx">
+  <h2>Характеристики серийного самолёта</h2>
+  <p class="sub" id="ttxSource"></p>
+  <table class="ttx" id="ttxTable"><tbody></tbody></table>
+</section>
+
+<section id="model">
+  <h2>3D-модель</h2>
+  <p class="sub">Модель для продувки в масштабе 1:1, α = 0°. Вращайте мышкой или пальцем, колесо или щипок меняет масштаб.</p>
+  <div class="seg" id="viewSeg" role="radiogroup" aria-label="Положение крыла в 3D"></div>
+  <div class="viewer" id="viewer"><p class="viewer-msg" id="viewerMsg">Модель загружается…</p></div>
+</section>
+
+<section id="drawings">
+  <h2>Чертежи</h2>
+  <p class="sub">Модель для продувки 1:1: четыре листа A4, масштаб на листах 1:200. Нажмите на лист, чтобы открыть PDF.</p>
+  <div class="dr-grid" id="drawingsList"></div>
+  <p class="note" id="dr36"></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div>
+    <a class="logo" href="#top"><i></i>МиГ-23МЛД</a>
+    <p id="people"></p>
+  </div>
+  <div>
+    <h4>Разделы</h4>
+    <a href="#project">Проект</a><a href="#wing">Крыло</a><a href="#cfd">Продувка</a>
+    <a href="#ttx">Характеристики</a><a href="#model">3D</a>
+  </div>
+  <div>
+    <h4>Источники</h4>
+    <ul class="plain" id="sources"></ul>
+  </div>
+</footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
