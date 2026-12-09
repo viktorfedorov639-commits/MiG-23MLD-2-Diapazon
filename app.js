@@ -16,6 +16,39 @@
     var n = document.createElement(tag || "li"); n.innerHTML = html; parent.appendChild(n); return n;
   }
 
+
+  // ---- подсказки «?»: формула и расчёт
+  var pop = document.createElement("div");
+  pop.className = "pop"; pop.setAttribute("role", "dialog"); pop.hidden = true;
+  document.body.appendChild(pop);
+  var openBtn = null;
+  function closePop() {
+    if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+    openBtn = null; pop.hidden = true;
+  }
+  function openPop(b, h) {
+    if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+    openBtn = b; b.setAttribute("aria-expanded", "true");
+    pop.innerHTML = (h.f ? "<b>" + h.f + "</b>" : "") + (h.c ? "<pre>" + h.c + "</pre>" : "") + (h.n ? "<p>" + h.n + "</p>" : "");
+    pop.hidden = false;
+    var r = b.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    var top = r.bottom + 8;
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function help(h) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "q"; b.textContent = "?";
+    b.setAttribute("aria-label", "Как получено это значение"); b.setAttribute("aria-expanded", "false");
+    b.onclick = function (e) { e.stopPropagation(); if (openBtn === b) closePop(); else openPop(b, h); };
+    return b;
+  }
+  document.addEventListener("click", function (e) { if (!pop.contains(e.target)) closePop(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openBtn) { var b = openBtn; closePop(); b.focus(); } });
+  window.addEventListener("scroll", closePop, true);
+  window.addEventListener("resize", closePop);
+
   // подвал
   $("people").innerHTML = "Автор: " + DATA.people.author + (DATA.people.advisor ? "<br>Руководитель: " + DATA.people.advisor : "");
 
@@ -47,14 +80,30 @@
     $("detailImg").src = w.img.iso; $("detailImg").alt = "Рендер самолёта, крыло " + w.name;
     $("sideImg").src = w.img.side; $("sideImg").alt = "Вид сбоку, крыло " + w.name;
     $("detailTitle").textContent = "Крыло " + w.name + ": " + w.short;
-    var rows = [["По указателю в кабине", w.pointer], ["Геометрическая стреловидность", w.geomText], ["Режим расчёта", w.mode],
-      ["Число Маха", w.mach.replace("M ", "")], ["Скорость", w.speed], ["Высота", w.alt], ["Давление", w.p], ["Температура", w.T]];
+    var cond = w.ground ? "Условие расчёта: давление 101 325 Па и температура 293,2 К (20 °C) у земли."
+                        : "Стандартная атмосфера на высоте 11 км.";
+    var rows = [
+      ["По указателю в кабине", w.pointer, { n: "Угол, который показывает указатель в кабине. Задан положением крыла." }],
+      ["Геометрическая стреловидность", w.geomText, { n: "Угол передней кромки крыла по модели. Отличается от указателя: во всех трёх положениях разница около 2°40′." }],
+      ["Режим расчёта", w.mode, { n: "Выбран автором: крыло поворачивается последовательно с ростом скорости. Не вычисляется." }],
+      ["Число Маха", w.mach.replace("M ", ""), { f: "M = v / a, a = √(γ·R·T)", c: "a = √(1,4 × 287,05 × " + w.T.replace(" К", "") + ") = " + w.a + " м/с\nM = " + w.machCalc, n: "γ = 1,4 и R = 287,05 Дж/(кг·К) для воздуха." }],
+      ["Скорость", w.speed, { n: "Задана как условие расчёта, число Маха проверяется по ней." }],
+      ["Высота", w.alt, { n: "Задана как условие расчёта." }],
+      ["Давление", w.p, { n: cond }],
+      ["Температура", w.T, { n: cond }],
+      ["Скоростной напор q", w.q, { f: "q = ρ·v² / 2, ρ = p / (R·T)", c: "ρ = " + w.p.replace(" Па", "") + " / (287,05 × " + w.T.replace(" К", "") + ") = " + w.rho + " кг/м³\nq = " + w.qCalc }]
+    ];
     var dl = $("wingFacts"); dl.innerHTML = "";
-    rows.forEach(function (r) { add(dl, r[0], "dt"); add(dl, r[1], "dd"); });
+    rows.forEach(function (r) { var dt = add(dl, r[0], "dt"); dt.appendChild(help(r[2])); add(dl, r[1], "dd"); });
     var r5 = runOf(k, 5), r10 = runOf(k, 10);
-    $("wingMini").innerHTML = '<div><b>' + fmt(r5[8], 2) + '</b><span>Cy при α = 5°</span></div>' +
-      '<div><b>' + fmt(r10[8], 2) + '</b><span>Cy при α = 10°</span></div>' +
-      '<div><b>' + fmt(r5[9], 1) + '</b><span>K при α = 5°</span></div>';
+    var mini = $("wingMini"); mini.innerHTML = "";
+    [[fmt(r5[8], 2), "Cy при α = 5°", { f: "Cy = Y / (q·S)", c: fmt(r5[6], 1) + " кН / (" + w.q + " × 37,35 м²) = " + fmt(r5[8], 3), n: "Y — подъёмная сила всего самолёта из расчёта, S — опорная площадь." }],
+     [fmt(r10[8], 2), "Cy при α = 10°", { f: "Cy = Y / (q·S)", c: fmt(r10[6], 1) + " кН / (" + w.q + " × 37,35 м²) = " + fmt(r10[8], 3), n: "Y — подъёмная сила всего самолёта из расчёта, S — опорная площадь." }],
+     [fmt(r5[9], 1), "K при α = 5°", { f: "K = Cy / Cx", c: fmt(r5[8], 3) + " / " + fmt(r5[7], 3) + " = " + fmt(r5[8] / r5[7], 1), n: "Считается по округлённым Cx и Cy из таблицы ниже." }]
+    ].forEach(function (m) {
+      var d = document.createElement("div"); d.innerHTML = "<b>" + m[0] + "</b>";
+      var s = document.createElement("span"); s.textContent = m[1]; s.appendChild(help(m[2])); d.appendChild(s); mini.appendChild(d);
+    });
     document.querySelectorAll("#runs tr[data-w]").forEach(function (tr) {
       tr.style.background = tr.dataset.w === k ? "rgba(224,58,46,.10)" : "";
     });
@@ -70,6 +119,20 @@
     [w.name + ", " + w.mach, r[1] + "°", r[2] == null ? "—" : r[2], r[3], r[4], fmt(r[5], 1), fmt(r[6], 1), fmt(r[7], 3), fmt(r[8], 3), fmt(r[9], 1)]
       .forEach(function (c) { var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
     tb.appendChild(tr);
+  });
+
+  // подсказки в заголовках таблицы продувки
+  var TH = {
+    "α": { n: "Угол атаки заложен в геометрию: в каждом файле модели самолёт уже повёрнут на этот угол." },
+    "X, кН": { n: "Сила вдоль потока (сопротивление) для всего самолёта. Результат расчёта: считалась половина модели с симметрией, итог удвоен." },
+    "Y, кН": { n: "Сила вверх (подъёмная) для всего самолёта. Результат расчёта: считалась половина модели с симметрией, итог удвоен." },
+    "Cx": { f: "Cx = X / (q·S)", c: "16°, α = 5°: 194,3 кН / (57 475 Па × 37,35 м²) = 0,091", n: "q — скоростной напор режима, S = 37,35 м² — опорная площадь, одна для всех положений." },
+    "Cy": { f: "Cy = Y / (q·S)", c: "16°, α = 5°: 931,6 кН / (57 475 Па × 37,35 м²) = 0,434", n: "q — скоростной напор режима, S = 37,35 м² — опорная площадь, одна для всех положений." },
+    "K": { f: "K = Cy / Cx", c: "16°, α = 5°: 0,434 / 0,091 = 4,8", n: "Для α = 0° не указан: подъёмная сила там отрицательна." }
+  };
+  document.querySelectorAll("#runs thead th").forEach(function (th) {
+    var key = th.textContent.trim();
+    if (TH[key]) th.appendChild(help(TH[key]));
   });
 
   // графики
@@ -126,7 +189,11 @@
   DATA.limits.forEach(function (t) { add($("limits"), t); });
   $("ttxSource").textContent = "Источник: " + DATA.ttx_source;
   var tt = $("ttxTable").querySelector("tbody");
-  DATA.ttx.forEach(function (r) { var tr = document.createElement("tr"); add(tr, r[0], "td"); add(tr, r[1], "td"); tt.appendChild(tr); });
+  DATA.ttx.forEach(function (r) {
+    var tr = document.createElement("tr"), td = add(tr, r[0], "td");
+    td.appendChild(help(r[2] || { n: DATA.srcHelp }));
+    add(tr, r[1], "td"); tt.appendChild(tr);
+  });
   DATA.drawings.forEach(function (d) {
     var a = document.createElement("a");
     a.href = "assets/" + d.file; a.target = "_blank"; a.rel = "noopener"; a.className = "dr";
