@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>МиГ-23МЛД: крыло от −20° до 72°</title>
 <meta name="description" content="Школьный инженерный проект: модернизация МиГ-23МЛД. Крыло от −20° до 72°, рендеры и 3D-модель, результаты 9 расчётов обтекания, характеристики серийного самолёта, чертежи.">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,7 +22,10 @@
     <a href="#model">3D</a>
     <a href="#drawings">Чертежи</a>
   </nav>
-  <a class="btn btn-red head-cta" href="#cfd">Смотреть расчёты</a>
+  <a class="btn btn-red head-cta" href="#cfd"><span class="full">Смотреть расчёты</span><span class="short">Расчёты</span></a>
+  <button class="theme" id="themeBtn" type="button" aria-pressed="false" aria-label="Светлая тема" title="Светлая тема">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+  </button>
 </header>
 
 <main id="top">

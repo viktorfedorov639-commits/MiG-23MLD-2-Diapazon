@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (v, d) { return v == null ? "—" : v.toFixed(d).replace(".", ","); };
   var ORDER = ["-20", "16", "72"];
-  var COLORS = { "-20": "#e03a2e", "16": "#e8eaec", "72": "#8f989e" };
+  var COLORS = { "-20": "var(--c1)", "16": "var(--c2)", "72": "var(--c3)" };
   var MARK = { "-20": "circle", "16": "square", "72": "triangle" };
   var DASH = { "-20": "", "16": "", "72": "6 4" };
   function el(tag, attrs, text) {
@@ -48,6 +48,21 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openBtn) { var b = openBtn; closePop(); b.focus(); } });
   window.addEventListener("scroll", closePop, true);
   window.addEventListener("resize", closePop);
+
+  // переключатель темы
+  var themeBtn = $("themeBtn"), root = document.documentElement;
+  function paintTheme() {
+    var light = root.dataset.theme === "light";
+    themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
+    var label = light ? "Тёмная тема" : "Светлая тема";
+    themeBtn.setAttribute("aria-label", label); themeBtn.title = label;
+  }
+  themeBtn.onclick = function () {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    paintTheme();
+  };
+  paintTheme();
 
   // подвал
   $("people").innerHTML = "Автор: " + DATA.people.author + (DATA.people.advisor ? "<br>Руководитель: " + DATA.people.advisor : "");
