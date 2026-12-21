@@ -71,6 +71,9 @@
       var m = document.createElement("video");
       m.controls = true; m.preload = "metadata"; m.playsInline = true;
       if (v.poster) m.poster = v.poster;
+      m.addEventListener("error", function () {
+        box.textContent = ""; box.classList.add("empty"); box.textContent = "Видео появится здесь";
+      }, true);
       m.src = v.file; box.appendChild(m);
     } else if (v.embed) {
       var u = v.embed, id;

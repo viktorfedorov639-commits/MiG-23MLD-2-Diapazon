@@ -4,7 +4,7 @@ const DATA = {
   // file: путь к файлу в репозитории, например "assets/video/project.mp4" (до 100 МБ)
   // embed: ссылка на видео с YouTube или RuTube
   // poster: картинка-заставка (необязательно), например "assets/video/poster.webp"
-  video: { file: "", embed: "", poster: "" },
+  video: { file: "assets/video/project.mp4", embed: "", poster: "" },
   // Подпись в подвале. Чтобы показать руководителя, впишите advisor: "Фамилия Имя Отчество".
   people: { author: "Фёдоров Виктор Андреевич", advisor: "" },
   ttx_source: "ru.wikipedia.org/wiki/МиГ-23, таблица ТТХ. В таблице нет колонки МиГ-23МЛД, поэтому значения даны для МиГ-23МЛ, на базе которого сделан МЛД.",
