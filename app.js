@@ -65,6 +65,25 @@
   paintTheme();
 
   // подвал
+  (function () {
+    var v = DATA.video || {}, box = $("videoFrame");
+    if (v.file) {
+      var m = document.createElement("video");
+      m.controls = true; m.preload = "metadata"; m.playsInline = true;
+      if (v.poster) m.poster = v.poster;
+      m.src = v.file; box.appendChild(m);
+    } else if (v.embed) {
+      var u = v.embed, id;
+      if ((id = u.match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{6,})/))) u = "https://www.youtube.com/embed/" + id[1];
+      else if ((id = u.match(/rutube\.ru\/(?:video|play\/embed)\/([\w-]+)/))) u = "https://rutube.ru/play/embed/" + id[1];
+      var f = document.createElement("iframe");
+      f.src = u; f.title = "Видео проекта"; f.allowFullscreen = true; f.loading = "lazy";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      box.appendChild(f);
+    } else {
+      box.classList.add("empty"); box.textContent = "Видео появится здесь";
+    }
+  })();
   $("people").innerHTML = "Автор: " + DATA.people.author + (DATA.people.advisor ? "<br>Руководитель: " + DATA.people.advisor : "");
 
   // hero
